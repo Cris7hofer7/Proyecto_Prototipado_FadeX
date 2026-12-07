@@ -100,6 +100,7 @@ function obtenerReservasCliente(cliente) {
 // 4. DASHBOARD DEL CLIENTE
 // ==========================================
 
+
 function mostrarResumenCliente(cliente) {
 
     const reservas = obtenerReservasCliente(cliente);
@@ -116,95 +117,254 @@ function mostrarResumenCliente(cliente) {
         reserva => reserva.estado === "Completada"
     ).length;
 
-    // Obtener todas las reservas pendientes o confirmadas
-    const proximasReservas = reservas.filter(reserva =>
-        reserva.estado === "Pendiente" ||
-        reserva.estado === "Confirmada"
-    );
+    // Buscar la cita más próxima entre las que siguen activas.
+    const reservasActivas = reservas
+        .filter(reserva =>
+            reserva.estado === "Pendiente" ||
+            reserva.estado === "Confirmada"
+        )
+        .sort((a, b) => {
+            const fechaA = new Date(`${a.fecha}T${a.hora || "00:00"}`);
+            const fechaB = new Date(`${b.fecha}T${b.hora || "00:00"}`);
+            return fechaA - fechaB;
+        });
 
-    // Ordenarlas por fecha y hora
-    proximasReservas.sort((a, b) => {
+    const proximaReserva = reservasActivas[0];
 
-        const fechaA = new Date(`${a.fecha}T${a.hora}:00`);
-        const fechaB = new Date(`${b.fecha}T${b.hora}:00`);
+    // Dar formato legible a la fecha.
+    const formatearFecha = fecha => {
+        if (!fecha) return "Por definir";
 
-        return fechaA - fechaB;
-    });
+        const partes = fecha.split("-");
+        if (partes.length !== 3) return fecha;
 
-    // Mostrar la más cercana, aunque ya haya pasado la hora
-    const proximaReserva = proximasReservas[0];
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    };
 
     return `
-        <h2 class="dashboard-title">
-            ¡Bienvenido, ${cliente.nombre}!
-        </h2>
+        <div class="cliente-dashboard">
 
-        <p class="dashboard-subtitle">
-            Este es tu espacio personal en FadeX.
-        </p>
+            <!-- BIENVENIDA -->
+            <section class="cliente-welcome">
 
-        <div class="stats-grid">
+                <div class="cliente-welcome-content">
+                    <span class="cliente-eyebrow">
+                        <i class="fa-solid fa-crown"></i>
+                        BIENVENIDO A FADEX
+                    </span>
 
-            <div class="stat-card">
-                <span class="stat-card-label">Mis reservas</span>
-                <h3 class="stat-card-value">${reservas.length}</h3>
-                <p class="stat-card-description">Citas registradas</p>
-            </div>
+                    <h1>¡Hola, ${cliente.nombre}!</h1>
 
-            <div class="stat-card">
-                <span class="stat-card-label">Pendientes</span>
-                <h3 class="stat-card-value">${pendientes}</h3>
-                <p class="stat-card-description">Por atender</p>
-            </div>
-
-            <div class="stat-card">
-                <span class="stat-card-label">Confirmadas</span>
-                <h3 class="stat-card-value">${confirmadas}</h3>
-                <p class="stat-card-description">Citas confirmadas</p>
-            </div>
-
-            <div class="stat-card">
-                <span class="stat-card-label">Cortes realizados</span>
-                <h3 class="stat-card-value">${completadas}</h3>
-                <p class="stat-card-description">Servicios completados</p>
-            </div>
-
-        </div>
-
-        <div class="dashboard-panel">
-
-            <h3 class="panel-title">Mi próxima cita</h3>
-
-            ${proximaReserva
-            ? `
-                    <p><strong>Servicio:</strong> ${proximaReserva.servicio}</p>
-                    <p><strong>Barbero:</strong> ${proximaReserva.barbero}</p>
-                    <p><strong>Fecha de reserva:</strong>
-                        ${proximaReserva.fechaReserva
-                ? formatearFechaCliente(proximaReserva.fechaReserva)
-                : "No registrada"}
-                    </p>
-                    
-                    <p><strong>Fecha de atención:</strong>
-                        ${formatearFechaCliente(proximaReserva.fecha)}
+                    <p>
+                        Tu estilo, tu momento. Gestiona tus citas
+                        y disfruta de una experiencia FadeX.
                     </p>
 
-                    <p><strong>Hora de atención:</strong> ${proximaReserva.hora}</p>
-
-                    <p><strong>Duración:</strong>
-                        ${Number(proximaReserva.duracion || 30)} minutos
-                    </p>
-                    <p><strong>Estado:</strong> ${proximaReserva.estado}</p>
-                `
-            : `
-                    <p>No tienes citas pendientes.</p>
-
-                    <button class="dashboard-button"
+                    <button class="cliente-welcome-button"
                         onclick="navegarDashboard('agendar')">
-                        Agendar una cita
+                        <i class="fa-solid fa-calendar-plus"></i>
+                        Reservar una cita
                     </button>
-                `
-        }
+                </div>
+
+                <div class="cliente-welcome-decoration">
+                    <i class="fa-solid fa-scissors"></i>
+                </div>
+
+            </section>
+
+
+            <!-- ESTADÍSTICAS -->
+            <section class="cliente-stats">
+
+                <article class="cliente-stat-card">
+                    <div class="cliente-stat-icon gold">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+
+                    <div>
+                        <span>Total de reservas</span>
+                        <strong>${reservas.length}</strong>
+                        <small>Mis citas registradas</small>
+                    </div>
+                </article>
+
+
+                <article class="cliente-stat-card">
+                    <div class="cliente-stat-icon orange">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+
+                    <div>
+                        <span>Pendientes</span>
+                        <strong>${pendientes}</strong>
+                        <small>Por atender</small>
+                    </div>
+                </article>
+
+
+                <article class="cliente-stat-card">
+                    <div class="cliente-stat-icon green">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+
+                    <div>
+                        <span>Confirmadas</span>
+                        <strong>${confirmadas}</strong>
+                        <small>Citas confirmadas</small>
+                    </div>
+                </article>
+
+
+                <article class="cliente-stat-card">
+                    <div class="cliente-stat-icon blue">
+                        <i class="fa-solid fa-scissors"></i>
+                    </div>
+
+                    <div>
+                        <span>Cortes realizados</span>
+                        <strong>${completadas}</strong>
+                        <small>Servicios completados</small>
+                    </div>
+                </article>
+
+            </section>
+
+
+            <!-- PRÓXIMA CITA -->
+            <section class="cliente-next-appointment">
+
+                <div class="cliente-section-heading">
+                    <div>
+                        <span class="cliente-section-eyebrow">
+                            TU AGENDA
+                        </span>
+                        <h2>Mi próxima cita</h2>
+                    </div>
+
+                    <i class="fa-regular fa-calendar-check"></i>
+                </div>
+
+                ${proximaReserva ? `
+
+                    <div class="cliente-appointment-card">
+
+                        <div class="cliente-appointment-date">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div>
+                                <small>Fecha de atención</small>
+                                <strong>
+                                    ${formatearFecha(proximaReserva.fecha)}
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="cliente-appointment-divider"></div>
+
+                        <div class="cliente-appointment-details">
+
+                            <div>
+                                <small>Servicio</small>
+                                <strong>${proximaReserva.servicio}</strong>
+                            </div>
+
+                            <div>
+                                <small>Barbero</small>
+                                <strong>${proximaReserva.barbero}</strong>
+                            </div>
+
+                            <div>
+                                <small>Hora</small>
+                                <strong>${proximaReserva.hora}</strong>
+                            </div>
+
+                            <div>
+                                <small>Precio</small>
+                                <strong>
+                                    S/ ${Number(proximaReserva.precio).toFixed(2)}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                        <div class="cliente-appointment-status">
+                            <span class="cliente-status-dot"></span>
+                            ${proximaReserva.estado}
+                        </div>
+
+                    </div>
+
+                    <button class="cliente-text-button"
+                        onclick="navegarDashboard('reservas')">
+                        Ver todas mis reservas
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                ` : `
+
+                    <div class="cliente-empty-appointment">
+
+                        <div class="cliente-empty-icon">
+                            <i class="fa-regular fa-calendar-xmark"></i>
+                        </div>
+
+                        <h3>Aún no tienes una próxima cita</h3>
+
+                        <p>
+                            Reserva tu próximo corte y deja tu estilo
+                            en manos de nuestros profesionales.
+                        </p>
+
+                        <button class="cliente-welcome-button"
+                            onclick="navegarDashboard('agendar')">
+                            <i class="fa-solid fa-plus"></i>
+                            Agendar mi primera cita
+                        </button>
+
+                    </div>
+
+                `}
+
+            </section>
+
+
+            <!-- ACCESOS RÁPIDOS -->
+            <section class="cliente-quick-access">
+
+                <h2>Accesos rápidos</h2>
+
+                <div class="cliente-quick-grid">
+
+                    <button onclick="navegarDashboard('agendar')">
+                        <i class="fa-solid fa-calendar-plus"></i>
+                        <span>
+                            <strong>Agendar cita</strong>
+                            <small>Reserva tu próximo servicio</small>
+                        </span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+
+                    <button onclick="navegarDashboard('reservas')">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span>
+                            <strong>Mis reservas</strong>
+                            <small>Consulta el estado de tus citas</small>
+                        </span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+
+                    <button onclick="navegarDashboard('fidelizacion')">
+                        <i class="fa-solid fa-star"></i>
+                        <span>
+                            <strong>Mis puntos</strong>
+                            <small>Consulta tus puntos FadeX</small>
+                        </span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+
+                </div>
+
+            </section>
 
         </div>
     `;
@@ -662,94 +822,525 @@ function cancelarReservaCliente(id) {
 }
 
 
+
 // ==========================================
-// 10. ANÁLISIS FACIAL
+// 10. ANÁLISIS FACIAL CON MEDIAPIPE
 // ==========================================
+
+let detectorFacialFadeX = null;
+let imagenFacialSeleccionada = null;
+
+
+// INTERFAZ DEL ANÁLISIS
 
 function mostrarAnalisisCliente() {
-
     return `
-        <h2 class="dashboard-title">Análisis facial</h2>
+        <div class="facial-container">
 
-        <p class="dashboard-subtitle">
-            Descubre recomendaciones de estilos de corte.
-        </p>
+            <div class="facial-header">
+                <span class="facial-eyebrow">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    FADEX STYLE ANALYZER
+                </span>
 
-        <div class="dashboard-panel">
+                <h2>Análisis facial</h2>
 
-            <h3 class="panel-title">Analiza tu estilo</h3>
+                <p>
+                    Descubre la estructura de tu rostro y encuentra
+                    los cortes que mejor se adaptan a tus facciones.
+                </p>
+            </div>
 
-            <p>
-                En esta sección se podrá incorporar una herramienta
-                de análisis facial para recomendar cortes de cabello
-                según las características del rostro.
-            </p>
+            <div class="facial-upload-panel">
 
-            <div class="dashboard-form-group">
+                <div class="facial-upload-icon">
+                    <i class="fa-solid fa-camera"></i>
+                </div>
 
-                <label for="tipo-rostro">Selecciona tu tipo de rostro</label>
+                <h3>Sube una fotografía de tu rostro</h3>
 
-                <select id="tipo-rostro">
+                <p>
+                    Utiliza una foto frontal, con buena iluminación,
+                    sin filtros y con el rostro despejado.
+                </p>
 
-                    <option value="">Selecciona una opción</option>
-                    <option value="Ovalado">Ovalado</option>
-                    <option value="Redondo">Redondo</option>
-                    <option value="Cuadrado">Cuadrado</option>
-                    <option value="Alargado">Alargado</option>
-                    <option value="Diamante">Diamante</option>
+                <label for="imagen-analisis" class="facial-upload-button">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    Seleccionar fotografía
+                </label>
 
-                </select>
+                <input
+                    type="file"
+                    id="imagen-analisis"
+                    accept="image/jpeg,image/png,image/webp"
+                    onchange="previsualizarImagenFacial(event)"
+                    hidden
+                >
+
+                <div id="facial-preview-container" class="facial-preview-container">
+                    <img id="facial-preview" alt="Fotografía seleccionada">
+
+                    <button
+                        type="button"
+                        class="facial-analyze-button"
+                        onclick="analizarImagenFacial()">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Analizar mi rostro
+                    </button>
+                </div>
+
+                <div id="facial-loading" class="facial-loading">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    Analizando las proporciones de tu rostro...
+                </div>
+
+                <div id="facial-error" class="facial-error"></div>
 
             </div>
 
-            <button class="dashboard-button"
-                onclick="recomendarCorte()">
+            <div id="resultado-analisis" class="facial-results"></div>
 
-                Obtener recomendación
-
-            </button>
-
-            <div id="resultado-analisis"></div>
+            <p class="facial-privacy">
+                <i class="fa-solid fa-shield-halved"></i>
+                Tu fotografía se procesa en el navegador y no se guarda
+                en la cuenta de FadeX.
+            </p>
 
         </div>
     `;
 }
 
 
-function recomendarCorte() {
+// PREVISUALIZAR FOTOGRAFÍA
 
-    const tipo = document.getElementById("tipo-rostro").value;
+function previsualizarImagenFacial(event) {
 
+    const archivo = event.target.files[0];
+
+    const preview = document.getElementById("facial-preview");
+    const contenedor = document.getElementById("facial-preview-container");
     const resultado = document.getElementById("resultado-analisis");
+    const error = document.getElementById("facial-error");
 
-    if (!tipo) {
-        alert("Selecciona un tipo de rostro.");
+    resultado.innerHTML = "";
+    error.textContent = "";
+
+    if (!archivo) return;
+
+    if (!archivo.type.startsWith("image/")) {
+        error.textContent = "Selecciona un archivo de imagen válido.";
         return;
     }
 
-    const recomendaciones = {
+    if (archivo.size > 8 * 1024 * 1024) {
+        error.textContent = "La imagen no debe superar los 8 MB.";
+        return;
+    }
 
-        Ovalado: "Puedes probar un corte clásico, degradado o crop.",
+    imagenFacialSeleccionada = URL.createObjectURL(archivo);
 
-        Redondo: "Puedes probar un degradado alto con volumen superior.",
-
-        Cuadrado: "Puedes probar un corte clásico o un degradado bajo.",
-
-        Alargado: "Puedes probar un corte con volumen moderado y laterales equilibrados.",
-
-        Diamante: "Puedes probar un corte texturizado o un flequillo."
+    preview.onload = () => {
+        contenedor.style.display = "flex";
     };
 
+    preview.onerror = () => {
+        error.textContent = "No se pudo cargar la fotografía.";
+        contenedor.style.display = "none";
+    };
+
+    preview.src = imagenFacialSeleccionada;
+}
+
+
+// CARGAR MODELO DE INTELIGENCIA ARTIFICIAL
+
+async function cargarDetectorFacial() {
+
+    if (detectorFacialFadeX) {
+        return detectorFacialFadeX;
+    }
+
+    const { FilesetResolver, FaceLandmarker } = await import(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs"
+    );
+
+    const vision = await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm"
+    );
+
+    detectorFacialFadeX = await FaceLandmarker.createFromOptions(
+        vision,
+        {
+            baseOptions: {
+                modelAssetPath:
+                    "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+            },
+
+            runningMode: "IMAGE",
+            numFaces: 1
+        }
+    );
+
+    return detectorFacialFadeX;
+}
+
+
+// ANALIZAR FOTOGRAFÍA
+
+async function analizarImagenFacial() {
+
+    const imagen = document.getElementById("facial-preview");
+    const loading = document.getElementById("facial-loading");
+    const error = document.getElementById("facial-error");
+    const resultado = document.getElementById("resultado-analisis");
+
+    if (!imagenFacialSeleccionada || !imagen.complete) {
+        error.textContent = "Primero selecciona una fotografía.";
+        return;
+    }
+
+    loading.style.display = "block";
+    error.textContent = "";
+    resultado.innerHTML = "";
+
+    try {
+
+        const detector = await cargarDetectorFacial();
+
+        const deteccion = detector.detect(imagen);
+
+        if (!deteccion.faceLandmarks ||
+            deteccion.faceLandmarks.length === 0) {
+
+            error.textContent =
+                "No se detectó ningún rostro. Intenta con una fotografía frontal y bien iluminada.";
+
+            return;
+        }
+
+        if (deteccion.faceLandmarks.length > 1) {
+            error.textContent =
+                "La fotografía debe mostrar solamente un rostro.";
+            return;
+        }
+
+        const puntos = deteccion.faceLandmarks[0];
+
+        const analisis = calcularEstructuraFacial(puntos);
+
+        mostrarResultadoFacial(analisis);
+
+    } catch (err) {
+
+        console.error("Error en análisis facial:", err);
+
+        error.textContent =
+            "No se pudo ejecutar el análisis. Comprueba tu conexión a Internet e inténtalo nuevamente.";
+
+    } finally {
+
+        loading.style.display = "none";
+    }
+}
+
+
+// CALCULAR PROPORCIONES DEL ROSTRO
+
+
+function calcularEstructuraFacial(puntos) {
+
+    // Calcula la distancia entre dos puntos del rostro
+    function distancia(a, b) {
+        const dx = puntos[a].x - puntos[b].x;
+        const dy = puntos[a].y - puntos[b].y;
+
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    // Medidas principales del rostro
+    const altura = distancia(10, 152);
+    const anchoPómulos = distancia(234, 454);
+    const anchoFrente = distancia(103, 332);
+    const anchoMandibula = distancia(172, 397);
+
+    // Evitamos divisiones incorrectas
+    if (
+        altura <= 0 ||
+        anchoPómulos <= 0 ||
+        anchoFrente <= 0 ||
+        anchoMandibula <= 0
+    ) {
+        return "No determinado";
+    }
+
+    // Proporciones relativas
+    const proporcionAltura = altura / anchoPómulos;
+    const proporcionFrente = anchoFrente / anchoPómulos;
+    const proporcionMandibula = anchoMandibula / anchoPómulos;
+
+    // 1. DIAMANTE:
+    // Los pómulos son notablemente más anchos
+    // que la frente y la mandíbula.
+    if (
+        proporcionFrente < 0.82 &&
+        proporcionMandibula < 0.82
+    ) {
+        return "Diamante";
+    }
+
+    // 2. CUADRADO:
+    // Frente, pómulos y mandíbula tienen anchos similares.
+    if (
+        proporcionFrente >= 0.86 &&
+        proporcionMandibula >= 0.86 &&
+        proporcionAltura < 1.40
+    ) {
+        return "Cuadrado";
+    }
+
+    // 3. ALARGADO:
+    // La altura supera considerablemente el ancho.
+    if (proporcionAltura >= 1.48) {
+        return "Alargado";
+    }
+
+    // 4. REDONDO:
+    // Altura y ancho son similares y la mandíbula
+    // no presenta una forma marcadamente cuadrada.
+    if (
+        proporcionAltura <= 1.25 &&
+        proporcionMandibula < 0.90
+    ) {
+        return "Redondo";
+    }
+
+    // 5. OVALADO:
+    // Rostro algo más largo que ancho,
+    // con proporciones equilibradas.
+    if (
+        proporcionAltura > 1.25 &&
+        proporcionAltura < 1.48 &&
+        proporcionFrente >= 0.78 &&
+        proporcionMandibula >= 0.78
+    ) {
+        return "Ovalado";
+    }
+
+    // Si no encaja claramente, usamos la forma más cercana.
+    if (proporcionAltura >= 1.40) {
+        return "Alargado";
+    }
+
+    if (proporcionMandibula >= 0.90) {
+        return "Cuadrado";
+    }
+
+    return "Ovalado";
+}
+
+
+
+// RECOMENDACIONES DE CORTES
+
+function obtenerCortesPorRostro(tipo) {
+
+    const cortes = {
+
+        Ovalado: [
+            {
+                nombre: "Low Fade",
+                descripcion: "Degradado bajo que mantiene un aspecto limpio y equilibrado."
+            },
+            {
+                nombre: "Textured Crop",
+                descripcion: "Corte corto con textura en la parte superior."
+            },
+            {
+                nombre: "Quiff",
+                descripcion: "Volumen frontal para un estilo moderno."
+            },
+            {
+                nombre: "Side Part",
+                descripcion: "Peinado clásico con raya lateral."
+            },
+            {
+                nombre: "French Crop",
+                descripcion: "Laterales cortos y flequillo texturizado."
+            }
+        ],
+
+        Redondo: [
+            {
+                nombre: "High Fade",
+                descripcion: "Laterales muy cortos que aportan una apariencia más estilizada."
+            },
+            {
+                nombre: "Pompadour",
+                descripcion: "Volumen superior que alarga visualmente el rostro."
+            },
+            {
+                nombre: "Quiff",
+                descripcion: "Volumen hacia arriba para equilibrar las facciones."
+            },
+            {
+                nombre: "Faux Hawk",
+                descripcion: "Volumen central con laterales degradados."
+            },
+            {
+                nombre: "Side Part",
+                descripcion: "Raya lateral que aporta estructura visual."
+            }
+        ],
+
+        Cuadrado: [
+            {
+                nombre: "Crew Cut",
+                descripcion: "Corte corto que resalta una estructura facial marcada."
+            },
+            {
+                nombre: "Low Fade",
+                descripcion: "Degradado bajo con acabado equilibrado."
+            },
+            {
+                nombre: "Buzz Cut",
+                descripcion: "Estilo muy corto y uniforme."
+            },
+            {
+                nombre: "Ivy League",
+                descripcion: "Corte elegante con volumen moderado."
+            },
+            {
+                nombre: "Textured Crop",
+                descripcion: "Textura superior para un acabado moderno."
+            }
+        ],
+
+        Alargado: [
+            {
+                nombre: "French Crop",
+                descripcion: "Flequillo frontal que ayuda a equilibrar la longitud."
+            },
+            {
+                nombre: "Caesar Cut",
+                descripcion: "Corte corto con flequillo recto."
+            },
+            {
+                nombre: "Side Part",
+                descripcion: "Peinado lateral con volumen moderado."
+            },
+            {
+                nombre: "Crew Cut",
+                descripcion: "Corte corto que evita demasiado volumen superior."
+            },
+            {
+                nombre: "Medium Textured",
+                descripcion: "Textura moderada sin elevar demasiado la parte superior."
+            }
+        ],
+
+        Diamante: [
+            {
+                nombre: "Fringe",
+                descripcion: "Flequillo que suaviza visualmente las proporciones."
+            },
+            {
+                nombre: "Textured Crop",
+                descripcion: "Textura superior con acabado natural."
+            },
+            {
+                nombre: "Bro Flow",
+                descripcion: "Cabello medio con movimiento y volumen."
+            },
+            {
+                nombre: "Side Swept",
+                descripcion: "Peinado lateral que equilibra las facciones."
+            },
+            {
+                nombre: "Low Taper",
+                descripcion: "Degradado suave alrededor de las patillas y nuca."
+            }
+        ]
+    };
+
+    return cortes[tipo] || cortes.Ovalado;
+}
+
+
+// MOSTRAR RESULTADOS
+
+
+function mostrarResultadoFacial(tipoRostro) {
+
+    const resultado = document.getElementById("resultado-analisis");
+
+    // Obtenemos los cinco cortes según el tipo de rostro
+    const cortes = obtenerCortesPorRostro(tipoRostro);
+
+    if (!Array.isArray(cortes) || cortes.length === 0) {
+        resultado.innerHTML = `
+            <p class="facial-error">
+                No se encontraron recomendaciones para este tipo de rostro.
+            </p>
+        `;
+        return;
+    }
+
     resultado.innerHTML = `
-        <div class="dashboard-panel">
+        <section class="facial-result-card">
 
-            <h3 class="panel-title">Tu recomendación</h3>
+            <div class="facial-result-heading">
+                <span>RESULTADO DEL ANÁLISIS</span>
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
 
-            <p><strong>Tipo de rostro:</strong> ${tipo}</p>
+            <h3>Tu rostro es aproximadamente</h3>
 
-            <p>${recomendaciones[tipo]}</p>
+            <div class="facial-face-type">
+                <i class="fa-solid fa-user"></i>
+                <strong>${tipoRostro}</strong>
+            </div>
 
-        </div>
+            <p class="facial-result-description">
+                La estructura se estimó utilizando las proporciones
+                entre la longitud del rostro, las mejillas, la frente
+                y la mandíbula.
+            </p>
+
+            <div class="facial-recommendation-heading">
+                <div>
+                    <span>FADEX RECOMMENDS</span>
+                    <h3>5 cortes para tu rostro</h3>
+                </div>
+
+                <i class="fa-solid fa-scissors"></i>
+            </div>
+
+            <div class="facial-haircut-list">
+
+                ${cortes.map((corte, indice) => `
+                    <article class="facial-haircut-item">
+
+                        <div class="facial-haircut-number">
+                            0${indice + 1}
+                        </div>
+
+                        <div>
+                            <h4>${corte.nombre}</h4>
+                            <p>${corte.descripcion}</p>
+                        </div>
+
+                    </article>
+                `).join("")}
+
+            </div>
+
+            <p class="facial-disclaimer">
+                Este resultado es orientativo. La iluminación,
+                el ángulo y el peinado pueden influir en la estimación.
+                Consulta con tu barbero para elegir el corte definitivo.
+            </p>
+
+        </section>
     `;
 }
 

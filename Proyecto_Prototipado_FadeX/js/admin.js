@@ -8,6 +8,7 @@
 // 1. FUNCIÓN PRINCIPAL
 // ==========================================
 
+
 function obtenerContenidoAdmin(pagina) {
 
     switch (pagina) {
@@ -45,29 +46,9 @@ function obtenerContenidoAdmin(pagina) {
         case "configuracion":
             return mostrarConfiguracionAdmin();
 
-        case "reclamos":
-            return mostrarModuloAdminEnDesarrollo("Reclamos");
-
-        case "sueldos":
-            return mostrarModuloAdminEnDesarrollo("Sueldos");
-
-        case "categorias":
-            return mostrarModuloAdminEnDesarrollo("Categorías");
-
-        case "ruletas":
-            return mostrarModuloAdminEnDesarrollo("Ruletas");
-
-        case "reglas":
-            return mostrarModuloAdminEnDesarrollo("Reglas");
-
-        case "metricas":
-            return mostrarModuloAdminEnDesarrollo("Métricas");
-
-        case "predicciones":
-            return mostrarModuloAdminEnDesarrollo("Predicciones");
-
         case "perfil":
-            return mostrarModuloAdminEnDesarrollo("Perfil");
+            return mostrarPerfilAdmin();
+
         default:
             return `
                 <div class="dashboard-panel">
@@ -77,6 +58,7 @@ function obtenerContenidoAdmin(pagina) {
             `;
     }
 }
+
 
 
 // ==========================================
@@ -1286,34 +1268,413 @@ function eliminarProductoAdmin(id) {
 
     navegarDashboard("catalogo");
 }
+
 // ==========================================
-// MÓDULOS PENDIENTES DE DESARROLLO
+// 15. PERFIL DEL ADMINISTRADOR
 // ==========================================
 
-function mostrarModuloAdminEnDesarrollo(nombre) {
+// Variable temporal para conservar la foto seleccionada.
+let fotoAdminTemporal = null;
+
+
+// Mostrar la pantalla del perfil.
+
+function mostrarPerfilAdmin() {
+
+    const perfil = obtenerPerfilAdmin();
+
+    fotoAdminTemporal = null;
+
+    const foto = perfil.foto || "";
 
     return `
-        <h2 class="dashboard-title">${nombre}</h2>
+        <h2 class="dashboard-title">Mi perfil</h2>
 
         <p class="dashboard-subtitle">
-            Panel de administración de FadeX.
+            Administra tu información personal y los datos de acceso.
         </p>
 
         <div class="dashboard-panel">
 
-            <i class="fa-solid fa-person-digging"
-                style="font-size: 30px; color: var(--color-dorado);">
-            </i>
+            <form onsubmit="guardarCambiosPerfilAdmin(event)">
 
-            <h3 class="panel-title" style="margin-top: 18px;">
-                Módulo en desarrollo
-            </h3>
+                <div style="
+                    display: flex;
+                    align-items: center;
+                    gap: 20px;
+                    margin-bottom: 30px;
+                    flex-wrap: wrap;
+                ">
 
-            <p class="texto-gris">
-                Estamos preparando esta sección para
-                incorporarla a las próximas versiones de FadeX.
-            </p>
+                    <div style="
+                        width: 100px;
+                        height: 100px;
+                        border-radius: 50%;
+                        overflow: hidden;
+                        background: #252525;
+                        border: 2px solid var(--color-dorado);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                    ">
+
+                        <img
+                            id="foto-perfil-admin"
+                            src="${foto}"
+                            alt="Foto de perfil"
+                            style="
+                                width: 100%;
+                                height: 100%;
+                                object-fit: cover;
+                                display: ${foto ? "block" : "none"};
+                            "
+                        >
+
+                        <i
+                            id="icono-foto-admin"
+                            class="fa-solid fa-user"
+                            style="
+                                font-size: 40px;
+                                color: var(--color-dorado);
+                                display: ${foto ? "none" : "block"};
+                            ">
+                        </i>
+
+                    </div>
+
+                    <div>
+                        <h3 class="panel-title">
+                            Foto de perfil
+                        </h3>
+
+                        <p class="texto-gris">
+                            Selecciona una imagen para tu cuenta.
+                        </p>
+
+                        <input
+                            type="file"
+                            id="archivo-foto-admin"
+                            accept="image/*"
+                            onchange="previsualizarFotoAdmin(event)"
+                        >
+                    </div>
+
+                </div>
+
+                <h3 class="panel-title">
+                    Información personal
+                </h3>
+
+                <div class="dashboard-form">
+
+                    <div class="dashboard-form-group">
+                        <label for="perfil-nombre">
+                            Nombre completo
+                        </label>
+
+                        <input
+                            type="text"
+                            id="perfil-nombre"
+                            value="${perfil.nombre}"
+                            required
+                            maxlength="80"
+                        >
+                    </div>
+
+                    <div class="dashboard-form-group">
+                        <label for="perfil-correo">
+                            Correo electrónico
+                        </label>
+
+                        <input
+                            type="email"
+                            id="perfil-correo"
+                            value="${perfil.correo}"
+                            required
+                            maxlength="100"
+                        >
+                    </div>
+
+                    <div class="dashboard-form-group">
+                        <label for="perfil-rol">
+                            Tipo de cuenta
+                        </label>
+
+                        <input
+                            type="text"
+                            id="perfil-rol"
+                            value="Administrador"
+                            disabled
+                        >
+                    </div>
+
+                </div>
+
+                <hr style="
+                    border: 0;
+                    border-top: 1px solid #333;
+                    margin: 30px 0;
+                ">
+
+                <h3 class="panel-title">
+                    Cambiar contraseña
+                </h3>
+
+                <p class="texto-gris">
+                    Si no deseas cambiarla, deja estos campos vacíos.
+                </p>
+
+                <div class="dashboard-form">
+
+                    <div class="dashboard-form-group">
+                        <label for="perfil-contrasena-actual">
+                            Contraseña actual
+                        </label>
+
+                        <input
+                            type="password"
+                            id="perfil-contrasena-actual"
+                            autocomplete="current-password"
+                        >
+                    </div>
+
+                    <div class="dashboard-form-group">
+                        <label for="perfil-contrasena-nueva">
+                            Nueva contraseña
+                        </label>
+
+                        <input
+                            type="password"
+                            id="perfil-contrasena-nueva"
+                            minlength="6"
+                            autocomplete="new-password"
+                        >
+                    </div>
+
+                    <div class="dashboard-form-group">
+                        <label for="perfil-contrasena-confirmar">
+                            Confirmar nueva contraseña
+                        </label>
+
+                        <input
+                            type="password"
+                            id="perfil-contrasena-confirmar"
+                            minlength="6"
+                            autocomplete="new-password"
+                        >
+                    </div>
+
+                </div>
+
+                <div
+                    id="mensaje-perfil-admin"
+                    class="registro-message"
+                    style="margin-top: 20px;"
+                ></div>
+
+                <div style="
+                    display: flex;
+                    justify-content: flex-end;
+                    margin-top: 25px;
+                ">
+
+                    <button
+                        type="submit"
+                        class="btn-dorado"
+                    >
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Guardar cambios
+                    </button>
+
+                </div>
+
+            </form>
 
         </div>
     `;
+}
+
+
+// Previsualizar la fotografía seleccionada.
+
+function previsualizarFotoAdmin(event) {
+
+    const archivo = event.target.files[0];
+
+    if (!archivo) return;
+
+    if (!archivo.type.startsWith("image/")) {
+        alert("Selecciona un archivo de imagen válido.");
+        event.target.value = "";
+        return;
+    }
+
+    // Evitar imágenes demasiado grandes.
+    if (archivo.size > 1024 * 1024) {
+        alert("La imagen no debe superar 1 MB.");
+        event.target.value = "";
+        return;
+    }
+
+    const lector = new FileReader();
+
+    lector.onload = function () {
+
+        fotoAdminTemporal = lector.result;
+
+        const imagen = document.getElementById("foto-perfil-admin");
+        const icono = document.getElementById("icono-foto-admin");
+
+        imagen.src = fotoAdminTemporal;
+        imagen.style.display = "block";
+        icono.style.display = "none";
+
+    };
+
+    lector.readAsDataURL(archivo);
+}
+
+
+// Guardar los cambios del perfil.
+
+function guardarCambiosPerfilAdmin(event) {
+
+    event.preventDefault();
+
+    const mensaje = document.getElementById("mensaje-perfil-admin");
+
+    const perfil = obtenerPerfilAdmin();
+
+    const nombre = document.getElementById("perfil-nombre").value.trim();
+
+    const correo = document.getElementById("perfil-correo").value.trim().toLowerCase();
+
+    const contrasenaActual = document.getElementById("perfil-contrasena-actual").value;
+
+    const contrasenaNueva = document.getElementById("perfil-contrasena-nueva").value;
+
+    const confirmarContrasena = document.getElementById("perfil-contrasena-confirmar").value;
+
+
+    // Validar nombre y correo.
+
+    if (!nombre || !correo) {
+
+        mensaje.textContent = "Completa tu nombre y correo electrónico.";
+        mensaje.className = "registro-message error";
+
+        return;
+    }
+
+
+    // Comprobar que el correo no pertenezca a otro usuario.
+
+    const clientes = obtenerDatos("fadexClientes");
+    const barberos = obtenerDatos("fadexBarberos");
+
+    const correoExiste = [...clientes, ...barberos].some(
+        usuario =>
+            usuario.correo &&
+            usuario.correo.toLowerCase() === correo
+    );
+
+    if (
+        correoExiste ||
+        (
+            correo !== perfil.correo.toLowerCase() &&
+            correo === ADMIN_FADEX.correo.toLowerCase()
+        )
+    ) {
+
+        mensaje.textContent = "Este correo ya está registrado por otro usuario.";
+        mensaje.className = "registro-message error";
+
+        return;
+    }
+
+
+    // Conservar la contraseña actual si no se solicita cambiarla.
+
+    let nuevaContrasenaGuardada = perfil.contrasena;
+
+    if (contrasenaActual || contrasenaNueva || confirmarContrasena) {
+
+        if (contrasenaActual !== perfil.contrasena) {
+
+            mensaje.textContent = "La contraseña actual es incorrecta.";
+            mensaje.className = "registro-message error";
+
+            return;
+        }
+
+        if (contrasenaNueva.length < 6) {
+
+            mensaje.textContent = "La nueva contraseña debe tener al menos 6 caracteres.";
+            mensaje.className = "registro-message error";
+
+            return;
+        }
+
+        if (contrasenaNueva !== confirmarContrasena) {
+
+            mensaje.textContent = "Las nuevas contraseñas no coinciden.";
+            mensaje.className = "registro-message error";
+
+            return;
+        }
+
+        nuevaContrasenaGuardada = contrasenaNueva;
+    }
+
+
+    // Construir el nuevo perfil.
+
+    const perfilActualizado = {
+
+        nombre: nombre,
+
+        correo: correo,
+
+        contrasena: nuevaContrasenaGuardada,
+
+        rol: "admin",
+
+        foto: fotoAdminTemporal || perfil.foto || ""
+
+    };
+
+
+    // Guardar el perfil.
+
+    guardarPerfilAdmin(perfilActualizado);
+
+
+    // Actualizar la sesión activa.
+
+    const usuarioActualizado = {
+        nombre: perfilActualizado.nombre,
+        correo: perfilActualizado.correo,
+        rol: "admin"
+    };
+
+    localStorage.setItem(
+        "fadexUsuario",
+        JSON.stringify(usuarioActualizado)
+    );
+
+    localStorage.setItem("fadexRole", "admin");
+
+
+    mensaje.textContent = "¡Tu perfil se actualizó correctamente!";
+    mensaje.className = "registro-message success";
+
+
+    // Limpiar los campos de contraseña.
+
+    document.getElementById("perfil-contrasena-actual").value = "";
+    document.getElementById("perfil-contrasena-nueva").value = "";
+    document.getElementById("perfil-contrasena-confirmar").value = "";
+
+    fotoAdminTemporal = null;
+
 }

@@ -8,32 +8,19 @@
 // CONFIGURACION DE LOS ROLES
 // =========================================
 
+
 const menusRoles = {
 
     admin: [
         { nombre: "Resumen", pagina: "resumen" },
-
         { nombre: "Reservas", pagina: "reservas" },
         { nombre: "Ventas", pagina: "ventas" },
-        { nombre: "Reclamos", pagina: "reclamos" },
-
         { nombre: "Clientes", pagina: "clientes" },
         { nombre: "Barberos", pagina: "barberos" },
         { nombre: "Usuarios", pagina: "usuarios" },
-        { nombre: "Sueldos", pagina: "sueldos" },
-
-        { nombre: "Categorías", pagina: "categorias" },
-        { nombre: "Servicios", pagina: "catalogo" },
-        { nombre: "Productos", pagina: "catalogo" },
-
+        { nombre: "Servicios y productos", pagina: "catalogo" },
         { nombre: "Seguimiento", pagina: "fidelizacion" },
-        { nombre: "Ruletas", pagina: "ruletas" },
-        { nombre: "Reglas", pagina: "reglas" },
-
         { nombre: "Reportes", pagina: "reportes" },
-        { nombre: "Métricas", pagina: "metricas" },
-        { nombre: "Predicciones", pagina: "predicciones" },
-
         { nombre: "Configuración", pagina: "configuracion" },
         { nombre: "Perfil", pagina: "perfil" }
     ],
@@ -57,9 +44,11 @@ const menusRoles = {
     ]
 
 };
+
 // =========================================
 // BARRA LATERAL DEL ADMINISTRADOR
 // =========================================
+
 
 function crearSidebarAdmin() {
 
@@ -71,8 +60,7 @@ function crearSidebarAdmin() {
             icono: "fa-calendar-check",
             opciones: [
                 { nombre: "Reservas", pagina: "reservas", icono: "fa-calendar-days" },
-                { nombre: "Ventas", pagina: "ventas", icono: "fa-cash-register" },
-                { nombre: "Reclamos", pagina: "reclamos", icono: "fa-comment-dots" }
+                { nombre: "Ventas", pagina: "ventas", icono: "fa-cash-register" }
             ]
         },
 
@@ -83,8 +71,7 @@ function crearSidebarAdmin() {
             opciones: [
                 { nombre: "Clientes", pagina: "clientes", icono: "fa-user" },
                 { nombre: "Barberos", pagina: "barberos", icono: "fa-scissors" },
-                { nombre: "Usuarios", pagina: "usuarios", icono: "fa-user-group" },
-                { nombre: "Sueldos", pagina: "sueldos", icono: "fa-wallet" }
+                { nombre: "Usuarios", pagina: "usuarios", icono: "fa-user-group" }
             ]
         },
 
@@ -93,9 +80,7 @@ function crearSidebarAdmin() {
             nombre: "Catálogo",
             icono: "fa-layer-group",
             opciones: [
-                { nombre: "Categorías", pagina: "categorias", icono: "fa-list" },
-                { nombre: "Servicios", pagina: "catalogo", icono: "fa-scissors" },
-                { nombre: "Productos", pagina: "catalogo", icono: "fa-box" }
+                { nombre: "Servicios y productos", pagina: "catalogo", icono: "fa-box-open" }
             ]
         },
 
@@ -104,9 +89,7 @@ function crearSidebarAdmin() {
             nombre: "Fidelización",
             icono: "fa-star",
             opciones: [
-                { nombre: "Seguimiento", pagina: "fidelizacion", icono: "fa-chart-line" },
-                { nombre: "Ruletas", pagina: "ruletas", icono: "fa-dharmachakra" },
-                { nombre: "Reglas", pagina: "reglas", icono: "fa-sliders" }
+                { nombre: "Seguimiento", pagina: "fidelizacion", icono: "fa-chart-line" }
             ]
         },
 
@@ -116,9 +99,7 @@ function crearSidebarAdmin() {
             icono: "fa-chart-pie",
             abierto: true,
             opciones: [
-                { nombre: "Reportes", pagina: "reportes", icono: "fa-file-lines" },
-                { nombre: "Métricas", pagina: "metricas", icono: "fa-chart-column" },
-                { nombre: "Predicciones", pagina: "predicciones", icono: "fa-wand-magic-sparkles" }
+                { nombre: "Reportes", pagina: "reportes", icono: "fa-file-lines" }
             ]
         },
 
@@ -260,6 +241,64 @@ const nombresRoles = {
 
 
 // =========================================
+// BARRA LATERAL DE CLIENTE Y BARBERO
+// =========================================
+
+function crearSidebarRol(rol) {
+
+    const iconos = {
+        resumen: "fa-house",
+        agendar: "fa-calendar-plus",
+        reservas: "fa-calendar-check",
+        analisis: "fa-face-smile",
+        historial: "fa-clock-rotate-left",
+        fidelizacion: "fa-star",
+        perfil: "fa-user",
+        cortes: "fa-scissors",
+        ventas: "fa-cash-register"
+    };
+
+    return `
+        <div class="admin-sidebar-header">
+
+            <div class="admin-brand">
+                <i class="fa-solid fa-crown"></i>
+                <span>FadeX</span>
+            </div>
+
+            <p>${nombresRoles[rol].toUpperCase()}</p>
+
+        </div>
+
+        <nav class="admin-sidebar-menu">
+
+            ${menusRoles[rol].map(opcion => `
+                <button
+                    class="admin-nav-link"
+                    data-pagina="${opcion.pagina}"
+                    onclick="navegarDashboard('${opcion.pagina}')">
+
+                    <i class="fa-solid ${iconos[opcion.pagina] || "fa-circle"}"></i>
+
+                    <span>${opcion.nombre}</span>
+
+                </button>
+            `).join("")}
+
+        </nav>
+
+        <div class="admin-sidebar-footer">
+
+            <button onclick="cerrarSesion()">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Cerrar sesión</span>
+            </button>
+
+        </div>
+    `;
+}
+
+// =========================================
 // MOSTRAR DASHBOARD
 // =========================================
 
@@ -314,57 +353,14 @@ function mostrarDashboard(rol) {
                  BARRA LATERAL
             ================================== -->
 
-            <aside class="${rol === "admin" ? "admin-sidebar" : "sidebar"}">
+            <aside class="admin-sidebar">
 
-                ${rol === "admin" ? crearSidebarAdmin() : `
+    ${rol === "admin"
+            ? crearSidebarAdmin()
+            : crearSidebarRol(rol)
+        }
 
-                    <div class="sidebar-logo">
-
-                        <img src="assets/Logo_FadeX.webp" alt="FadeX">
-                        <span>FadeX</span>
-
-                    </div>
-
-                    <div class="sidebar-label">
-                        ${nombresRoles[rol]}
-                    </div>
-
-                    <nav class="sidebar-menu">
-
-                        ${menusRoles[rol].map(opcion => `
-
-                            <button
-                                class="sidebar-link"
-                                onclick="navegarDashboard('${opcion.pagina}')">
-
-                                <span class="sidebar-icon">
-                                    ${opcion.icono}
-                                </span>
-
-                                <span>${opcion.nombre}</span>
-
-                            </button>
-
-                        `).join("")}
-
-                    </nav>
-
-                    <div class="sidebar-bottom">
-
-                        <button
-                            class="sidebar-link"
-                            onclick="cerrarSesion()">
-
-                            <span class="sidebar-icon">↪</span>
-                            <span>Cerrar sesión</span>
-
-                        </button>
-
-                    </div>
-
-                `}
-
-            </aside>
+</aside>
 
 
 

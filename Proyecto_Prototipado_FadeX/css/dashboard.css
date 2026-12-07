@@ -603,6 +603,171 @@
     outline: none;
 }
 
+
+/* =========================================
+   BARRA LATERAL CLIENTE Y BARBERO
+========================================= */
+
+.sidebar {
+    width: 270px;
+    height: 100vh;
+    min-height: 100vh;
+
+    background: #111111;
+    border-right: 1px solid #292929;
+
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+
+    position: sticky;
+    top: 0;
+
+    padding: 0 15px;
+}
+
+/* LOGO */
+
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 27px 10px 24px;
+
+    border-bottom: 1px solid #292929;
+}
+
+.sidebar-logo img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.sidebar-logo span {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+/* IDENTIFICACIÓN DEL ROL */
+
+.sidebar-label {
+    color: #d4af37;
+
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+
+    padding: 22px 12px 12px;
+}
+
+/* MENÚ */
+
+.sidebar-menu {
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding: 5px 0 15px;
+}
+
+/* OPCIONES */
+
+.sidebar-link {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 12px 13px;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    color: #b8b8b8;
+
+    font-size: 13px;
+    font-weight: normal;
+    text-align: left;
+
+    transition: 0.25s;
+}
+
+.sidebar-link:hover {
+    background: #202020;
+    color: #d4af37;
+}
+
+/* ICONOS */
+
+.sidebar-icon {
+    width: 19px;
+    min-width: 19px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 16px;
+}
+
+/* OPCIÓN ACTIVA */
+
+.sidebar-link.active {
+    background: #211d12;
+    border: 1px solid #8b7024;
+
+    color: #d4af37;
+    font-weight: bold;
+}
+
+/* CERRAR SESIÓN */
+
+.sidebar-bottom {
+    flex-shrink: 0;
+
+    padding: 15px 0 20px;
+
+    border-top: 1px solid #292929;
+}
+
+.sidebar-bottom .sidebar-link {
+    color: #d58b8b;
+    border-color: #613333;
+}
+
+.sidebar-bottom .sidebar-link:hover {
+    background: #321c1c;
+    border-color: #a64c4c;
+    color: #ffaaaa;
+}
+
+/* SCROLLBAR */
+
+.sidebar-menu::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar-menu::-webkit-scrollbar-thumb {
+    background: #555555;
+    border-radius: 10px;
+}
+
+.sidebar-menu {
+    scrollbar-width: thin;
+    scrollbar-color: #555555 transparent;
+}
+
 /* =========================================
    RESPONSIVE
 ========================================= */
@@ -704,4 +869,758 @@
         padding: 10px;
     }
 
+}
+
+/* =========================================
+   BARRA LATERAL UNIFICADA PARA TODOS LOS ROLES
+========================================= */
+
+.admin-sidebar {
+    min-width: 270px;
+}
+
+.admin-sidebar-menu {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-nav-link {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.admin-nav-link:focus-visible,
+.admin-group-title:focus-visible {
+    outline: 2px solid #d4af37;
+    outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+    .admin-sidebar {
+        width: 250px;
+        min-width: 250px;
+    }
+}
+
+@media (max-width: 600px) {
+    .admin-sidebar {
+        width: 220px;
+        min-width: 220px;
+    }
+}
+
+/* =========================================
+   DASHBOARD PRINCIPAL DEL CLIENTE
+========================================= */
+
+.cliente-dashboard {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding-bottom: 35px;
+    color: #ffffff;
+}
+
+/* BIENVENIDA */
+
+.cliente-welcome {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 235px;
+    padding: 35px 42px;
+    margin-bottom: 28px;
+    border: 1px solid #51421d;
+    border-radius: 13px;
+    background: linear-gradient(115deg, #211c10, #171717 65%, #292111);
+}
+
+.cliente-welcome-content {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+}
+
+.cliente-eyebrow,
+.cliente-section-eyebrow {
+    display: inline-block;
+    color: #d9b52e;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 13px;
+}
+
+.cliente-eyebrow i {
+    margin-right: 7px;
+}
+
+.cliente-welcome h1 {
+    font-size: clamp(27px, 3vw, 38px);
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.cliente-welcome p {
+    color: #bcbcbc;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+
+.cliente-welcome-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #d9b52e;
+    color: #111111;
+    font-size: 13px;
+    font-weight: 800;
+    transition: 0.25s;
+}
+
+.cliente-welcome-button:hover {
+    background: #edca45;
+    transform: translateY(-2px);
+}
+
+.cliente-welcome-decoration {
+    position: absolute;
+    right: 65px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-18deg);
+    color: rgba(217, 181, 46, 0.13);
+    font-size: 155px;
+}
+
+/* ESTADÍSTICAS */
+
+.cliente-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 30px;
+}
+
+.cliente-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    padding: 21px 18px;
+    background: #171717;
+    border: 1px solid #303030;
+    border-radius: 10px;
+    transition: 0.25s;
+}
+
+.cliente-stat-card:hover {
+    transform: translateY(-3px);
+    border-color: #806a2b;
+}
+
+.cliente-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    font-size: 19px;
+}
+
+.cliente-stat-icon.gold {
+    color: #d9b52e;
+    background: rgba(217, 181, 46, 0.13);
+}
+
+.cliente-stat-icon.orange {
+    color: #efa34c;
+    background: rgba(239, 163, 76, 0.13);
+}
+
+.cliente-stat-icon.green {
+    color: #45ce8b;
+    background: rgba(69, 206, 139, 0.13);
+}
+
+.cliente-stat-icon.blue {
+    color: #65a9ed;
+    background: rgba(101, 169, 237, 0.13);
+}
+
+.cliente-stat-card div:last-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.cliente-stat-card span {
+    color: #aaaaaa;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.cliente-stat-card strong {
+    color: #ffffff;
+    font-size: 27px;
+    line-height: 1.2;
+}
+
+.cliente-stat-card small {
+    color: #777777;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+/* PRÓXIMA CITA */
+
+.cliente-next-appointment {
+    padding: 25px;
+    margin-bottom: 28px;
+    background: #171717;
+    border: 1px solid #303030;
+    border-radius: 11px;
+}
+
+.cliente-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.cliente-section-heading h2,
+.cliente-quick-access h2 {
+    color: #ffffff;
+    font-size: 19px;
+}
+
+.cliente-section-heading > i {
+    color: #d9b52e;
+    font-size: 24px;
+}
+
+.cliente-section-eyebrow {
+    margin-bottom: 6px;
+    font-size: 10px;
+}
+
+/* TARJETA DE CITA */
+
+.cliente-appointment-card {
+    display: grid;
+    grid-template-columns: 190px 1px 1fr auto;
+    align-items: center;
+    gap: 25px;
+    padding: 24px;
+    background: #202020;
+    border: 1px solid #373737;
+    border-radius: 9px;
+}
+
+.cliente-appointment-date {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.cliente-appointment-date > i {
+    color: #d9b52e;
+    font-size: 25px;
+}
+
+.cliente-appointment-date div,
+.cliente-appointment-details div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.cliente-appointment-date small,
+.cliente-appointment-details small {
+    color: #929292;
+    font-size: 11px;
+}
+
+.cliente-appointment-date strong,
+.cliente-appointment-details strong {
+    color: #ffffff;
+    font-size: 13px;
+}
+
+.cliente-appointment-divider {
+    width: 1px;
+    height: 48px;
+    background: #414141;
+}
+
+.cliente-appointment-details {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.cliente-appointment-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: rgba(217, 181, 46, 0.13);
+    color: #e5c34f;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.cliente-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #e5c34f;
+}
+
+.cliente-text-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 18px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #d9b52e;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.cliente-text-button:hover {
+    color: #edca45;
+}
+
+/* SIN PRÓXIMA CITA */
+
+.cliente-empty-appointment {
+    text-align: center;
+    padding: 30px 15px;
+}
+
+.cliente-empty-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background: #292313;
+    color: #d9b52e;
+    font-size: 23px;
+}
+
+.cliente-empty-appointment h3 {
+    margin-bottom: 9px;
+    font-size: 17px;
+}
+
+.cliente-empty-appointment p {
+    color: #999999;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+/* ACCESOS RÁPIDOS */
+
+.cliente-quick-access {
+    margin-bottom: 20px;
+}
+
+.cliente-quick-access h2 {
+    margin-bottom: 17px;
+}
+
+.cliente-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.cliente-quick-grid button {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 19px;
+    text-align: left;
+    background: #171717;
+    border: 1px solid #303030;
+    border-radius: 9px;
+    color: #d9b52e;
+    transition: 0.25s;
+}
+
+.cliente-quick-grid button:hover {
+    background: #211d12;
+    border-color: #806a2b;
+    transform: translateY(-2px);
+}
+
+.cliente-quick-grid button > i:first-child {
+    font-size: 20px;
+}
+
+.cliente-quick-grid button > i:last-child {
+    margin-left: auto;
+    color: #777777;
+    font-size: 12px;
+}
+
+.cliente-quick-grid button span {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.cliente-quick-grid button strong {
+    color: #ffffff;
+    font-size: 12px;
+}
+
+.cliente-quick-grid button small {
+    color: #929292;
+    font-size: 10px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .cliente-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cliente-appointment-card {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .cliente-appointment-divider {
+        width: 100%;
+        height: 1px;
+    }
+
+    .cliente-appointment-status {
+        width: fit-content;
+    }
+}
+
+@media (max-width: 700px) {
+    .cliente-welcome {
+        padding: 27px 23px;
+        min-height: 220px;
+    }
+
+    .cliente-welcome-decoration {
+        right: 10px;
+        font-size: 100px;
+    }
+
+    .cliente-stats {
+        gap: 10px;
+    }
+
+    .cliente-stat-card {
+        padding: 15px 12px;
+        gap: 10px;
+    }
+
+    .cliente-stat-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+    }
+
+    .cliente-stat-card strong {
+        font-size: 23px;
+    }
+
+    .cliente-appointment-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cliente-quick-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cliente-next-appointment {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 420px) {
+    .cliente-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   FADEX - ANÁLISIS FACIAL
+========================================= */
+
+.facial-container {
+    width: 100%;
+    max-width: 1050px;
+    margin: 0 auto;
+    color: #fff;
+}
+
+.facial-header {
+    margin-bottom: 25px;
+}
+
+.facial-eyebrow,
+.facial-recommendation-heading span {
+    color: #d9b52e;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.facial-header h2 {
+    font-size: 28px;
+    margin: 12px 0;
+}
+
+.facial-header p,
+.facial-upload-panel > p {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.facial-upload-panel {
+    padding: 35px 25px;
+    background: #171717;
+    border: 1px solid #303030;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.facial-upload-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #292313;
+    color: #d9b52e;
+    font-size: 25px;
+}
+
+.facial-upload-panel h3 {
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+.facial-upload-panel > p {
+    max-width: 500px;
+    margin: 0 auto 22px;
+}
+
+.facial-upload-button,
+.facial-analyze-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #d9b52e;
+    color: #111;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.facial-upload-button:hover,
+.facial-analyze-button:hover {
+    background: #edca45;
+    transform: translateY(-2px);
+}
+
+.facial-preview-container {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 17px;
+    margin-top: 25px;
+}
+
+.facial-preview-container img {
+    width: 100%;
+    max-width: 300px;
+    max-height: 350px;
+    object-fit: contain;
+    border: 1px solid #51421d;
+    border-radius: 10px;
+}
+
+.facial-loading {
+    display: none;
+    margin-top: 22px;
+    color: #d9b52e;
+    font-size: 13px;
+}
+
+.facial-error {
+    margin-top: 15px;
+    color: #ff8585;
+    font-size: 12px;
+}
+
+.facial-results {
+    margin-top: 25px;
+}
+
+.facial-result-card {
+    padding: 27px;
+    background: #171717;
+    border: 1px solid #51421d;
+    border-radius: 12px;
+}
+
+.facial-result-heading {
+    display: flex;
+    justify-content: space-between;
+    color: #d9b52e;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.facial-result-heading i {
+    font-size: 20px;
+}
+
+.facial-result-card > h3 {
+    margin: 22px 0 12px;
+    font-size: 17px;
+}
+
+.facial-face-type {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: #211d12;
+    border: 1px solid #66521f;
+    border-radius: 8px;
+    color: #d9b52e;
+}
+
+.facial-face-type i {
+    font-size: 25px;
+}
+
+.facial-face-type strong {
+    font-size: 23px;
+}
+
+.facial-result-description {
+    margin: 15px 0 30px;
+    color: #aaa;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.facial-recommendation-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+
+.facial-recommendation-heading h3 {
+    margin-top: 7px;
+    font-size: 19px;
+}
+
+.facial-recommendation-heading > i {
+    color: #d9b52e;
+    font-size: 25px;
+}
+
+.facial-haircut-list {
+    display: grid;
+    gap: 10px;
+}
+
+.facial-haircut-item {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding: 17px;
+    background: #202020;
+    border: 1px solid #333;
+    border-radius: 8px;
+}
+
+.facial-haircut-number {
+    color: #d9b52e;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.facial-haircut-item h4 {
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.facial-haircut-item p {
+    color: #999;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.facial-disclaimer {
+    margin-top: 22px;
+    padding-top: 17px;
+    border-top: 1px solid #333;
+    color: #888;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.facial-privacy {
+    margin-top: 17px;
+    color: #888;
+    font-size: 11px;
+}
+
+.facial-privacy i {
+    color: #d9b52e;
+    margin-right: 5px;
+}
+
+@media (max-width: 600px) {
+    .facial-upload-panel,
+    .facial-result-card {
+        padding: 22px 15px;
+    }
+
+    .facial-header h2 {
+        font-size: 23px;
+    }
+
+    .facial-haircut-item {
+        padding: 13px;
+    }
 }

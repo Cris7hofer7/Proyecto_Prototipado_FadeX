@@ -15,6 +15,33 @@ const ADMIN_FADEX = {
 };
 
 
+// Recuperar el perfil guardado.
+// Si todavía no existe, utilizar los datos originales.
+
+function obtenerPerfilAdmin() {
+
+    const perfilGuardado = localStorage.getItem("fadexAdminPerfil");
+
+    return perfilGuardado
+        ? JSON.parse(perfilGuardado)
+        : { ...ADMIN_FADEX };
+}
+
+
+// Guardar los cambios del perfil del administrador.
+
+function guardarPerfilAdmin(perfil) {
+
+    localStorage.setItem(
+        "fadexAdminPerfil",
+        JSON.stringify({
+            ...perfil,
+            rol: "admin"
+        })
+    );
+
+}
+
 // =========================================
 // MOSTRAR INICIO DE SESION
 // =========================================
@@ -35,8 +62,12 @@ function mostrarLogin() {
 
                     <div class="login-brand">
                         <h1>FadeX</h1>
-                        <p>Sistema de Gestión de Barbería</p>
+                        <p>EL ARTE DEL GROOMING MASCULINO</p>
                     </div>
+
+                    <h2 style="color:white;text-align:center;">
+                        Iniciar sesión
+                    </h2>
 
                     <form class="login-form" onsubmit="iniciarSesion(event)">
 
@@ -45,7 +76,7 @@ function mostrarLogin() {
                             <input
                                 type="email"
                                 id="correo"
-                                placeholder="usuario@correo.com"
+                                placeholder="Ingresa tu correo"
                                 required>
                         </div>
 
@@ -61,7 +92,7 @@ function mostrarLogin() {
                         <div class="login-options">
 
                             <label>
-                                <input type="checkbox" id="recordarme">
+                                <input type="checkbox" id="recordar">
                                 Recordarme
                             </label>
 
@@ -95,23 +126,28 @@ function mostrarLogin() {
 
                     <div class="login-credentials">
 
-                        <p>Credenciales de prueba:</p>
+                        <p>Credenciales de demostración</p>
 
                         <small>
-                            Admin: cris@fadex.com / 1234567
+                            Administrador: cris@fadex.com
+                        </small>
+
+                        <small>
+                            Contraseña: 1234567
                         </small>
 
                     </div>
 
                     <p class="login-register">
-                        ¿No tienes cuenta?
+                        ¿No tienes una cuenta?
                         <a href="#" onclick="mostrarRegistro()">
-                            Regístrate
+                            Regístrate aquí
                         </a>
                     </p>
 
-                    <a class="login-back" onclick="mostrarLanding()">
-                        ← Volver a la página principal
+                    <a href="#" class="login-back"
+                       onclick="mostrarLanding()">
+                        ← Volver al inicio
                     </a>
 
                 </div>
@@ -122,40 +158,49 @@ function mostrarLogin() {
                 <div class="login-right">
 
                     <div class="qr-heading">
-                        <span class="qr-icon">▦</span>
-                        <h2>Acceso con QR</h2>
-                        <p>Escanea tu código QR e ingresa más rápido.</p>
+
+                        <i class="fa-solid fa-qrcode qr-icon"></i>
+
+                        <h2>Acceso rápido</h2>
+
+                        <p>
+                            Ingresa rápidamente a tu cuenta de barbero.
+                        </p>
+
                     </div>
 
                     <div class="qr-placeholder">
 
-                        <span>▦</span>
+                        <span>
+                            <i class="fa-solid fa-qrcode"></i>
+                        </span>
 
                         <p>
-                            Activa la cámara para escanear
+                            El acceso mediante QR estará disponible próximamente.
                         </p>
 
                     </div>
 
                     <button
-                        class="qr-button"
                         type="button"
+                        class="qr-button"
                         onclick="escanearQR()">
 
-                        ▣ Activar escáner
+                        <i class="fa-solid fa-camera"></i>
+                        Escanear código QR
 
                     </button>
 
                     <div class="qr-benefits">
 
                         <div>
-                            <strong>♙ Seguro</strong>
-                            <small>Acceso personalizado</small>
+                            <strong>Acceso rápido</strong>
+                            <small>Evita escribir tus credenciales.</small>
                         </div>
 
                         <div>
-                            <strong>⚡ Rápido</strong>
-                            <small>Acceso en segundos</small>
+                            <strong>Para barberos</strong>
+                            <small>Agiliza el ingreso durante horas pico.</small>
                         </div>
 
                     </div>
@@ -167,8 +212,8 @@ function mostrarLogin() {
         </main>
 
     `;
-}
 
+}
 
 // =========================================
 // INICIAR SESION
@@ -186,15 +231,17 @@ function iniciarSesion(event) {
 
     // 1. COMPROBAR ADMINISTRADOR
 
+    const perfilAdmin = obtenerPerfilAdmin();
+
     if (
-        correo === ADMIN_FADEX.correo &&
-        contrasena === ADMIN_FADEX.contrasena
+        correo === perfilAdmin.correo.toLowerCase() &&
+        contrasena === perfilAdmin.contrasena
     ) {
 
         usuario = {
-            nombre: ADMIN_FADEX.nombre,
-            correo: ADMIN_FADEX.correo,
-            rol: ADMIN_FADEX.rol
+            nombre: perfilAdmin.nombre,
+            correo: perfilAdmin.correo,
+            rol: "admin"
         };
 
     }
@@ -452,7 +499,7 @@ function registrarCliente(event) {
 
     // COMPROBAR SI EL CORREO YA EXISTE
 
-    if (correo === ADMIN_FADEX.correo.toLowerCase()) {
+    if (correo === obtenerPerfilAdmin().correo.toLowerCase()) {
 
         mensaje.textContent = "Este correo ya está registrado.";
         mensaje.className = "registro-message error";

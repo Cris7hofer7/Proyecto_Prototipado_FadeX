@@ -54,6 +54,7 @@ const barberosIniciales = [
         id: 1,
         nombre: "Miguel Ángel",
         correo: "miguel@fadex.com",
+        contrasena: "123456",
         especialidad: "Cortes degradados",
         telefono: "987111222",
         estado: "Activo"
@@ -62,6 +63,7 @@ const barberosIniciales = [
         id: 2,
         nombre: "José Ramírez",
         correo: "jose@fadex.com",
+        contrasena: "123456",
         especialidad: "Barba y afeitados",
         telefono: "987333444",
         estado: "Activo"
@@ -70,6 +72,7 @@ const barberosIniciales = [
         id: 3,
         nombre: "Daniel Castro",
         correo: "daniel@fadex.com",
+        contrasena: "123456",
         especialidad: "Cortes clásicos",
         telefono: "987555666",
         estado: "Activo"
@@ -259,7 +262,35 @@ function inicializarDatosFadeX() {
     }
 
 }
+// ==========================================
+//  ACTUALIZAR CONTRASEÑAS DE BARBEROS
+// ==========================================
 
+function actualizarCredencialesBarberos() {
+
+    const barberos = obtenerDatos("fadexBarberos");
+
+    let huboCambios = false;
+
+    barberos.forEach(barbero => {
+
+        if (!barbero.contrasena) {
+
+            barbero.contrasena = "123456";
+
+            huboCambios = true;
+
+        }
+
+    });
+
+    if (huboCambios) {
+
+        guardarDatos("fadexBarberos", barberos);
+
+    }
+
+}
 
 // ==========================================
 // 8. RESTABLECER DATOS DE DEMOSTRACIÓN
@@ -288,5 +319,7 @@ function restablecerDatosDemo() {
 // ==========================================
 
 inicializarDatosFadeX();
+
+actualizarCredencialesBarberos();
 
 console.log("FadeX: datos de demostración cargados correctamente.");
